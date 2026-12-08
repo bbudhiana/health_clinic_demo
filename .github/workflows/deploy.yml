@@ -1,0 +1,210 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-health-clinic
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_KEY }}
+
+      - name: Deploy
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          APP_ENV: ${{ secrets.APP_ENV }}
+          DB_DATABASE: ${{ secrets.DB_DATABASE }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+          REPO_TOKEN: ${{ secrets.REPO_TOKEN }}
+        run: |
+          # Secrets dikirim sebagai base64 agar aman terhadap spasi, kutip, dan karakter khusus.
+          APP_ENV_B64="$(printf '%s' "$APP_ENV" | base64 -w0)"
+          DB_HOST_B64="$(printf '%s' "$DB_HOST" | base64 -w0)"
+          DB_DATABASE_B64="$(printf '%s' "$DB_DATABASE" | base64 -w0)"
+          DB_USERNAME_B64="$(printf '%s' "$DB_USERNAME" | base64 -w0)"
+          DB_PASSWORD_B64="$(printf '%s' "$DB_PASSWORD" | base64 -w0)"
+          REPO_TOKEN_B64="$(printf '%s' "$REPO_TOKEN" | base64 -w0)"
+
+          ssh -p "${SSH_PORT}" -o StrictHostKeyChecking=no "${SSH_USER}@${SSH_HOST}" \
+            "APP_ENV_B64='${APP_ENV_B64}' DB_HOST_B64='${DB_HOST_B64}' DB_DATABASE_B64='${DB_DATABASE_B64}' DB_USERNAME_B64='${DB_USERNAME_B64}' DB_PASSWORD_B64='${DB_PASSWORD_B64}' REPO_TOKEN_B64='${REPO_TOKEN_B64}' bash -s" <<'EOF'
+          set -euo pipefail
+          umask 0002
+
+          APP_ENV="$(printf '%s' "${APP_ENV_B64}" | base64 -d)"
+          DB_HOST="$(printf '%s' "${DB_HOST_B64}" | base64 -d)"
+          DB_DATABASE="$(printf '%s' "${DB_DATABASE_B64}" | base64 -d)"
+          DB_USERNAME="$(printf '%s' "${DB_USERNAME_B64}" | base64 -d)"
+          DB_PASSWORD="$(printf '%s' "${DB_PASSWORD_B64}" | base64 -d)"
+          REPO_TOKEN="$(printf '%s' "${REPO_TOKEN_B64}" | base64 -d)"
+          export APP_ENV DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD REPO_TOKEN
+
+          APP_PATH="/var/www/html/health-clinic.indoez.com"
+          REPO_URL="https://x-access-token:${REPO_TOKEN}@github.com/bbudhiana/health_clinic_demo.git"
+          FIRST_DEPLOY_MARKER="${APP_PATH}/storage/app/.initial_seeded"
+          GIT_TERMINAL_PROMPT=0
+
+          # SSH non-interaktif tidak memuat PATH nvm; pakai Node terbaru yang terpasang.
+          NODE_BIN="$(ls -d /home/baban/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -n "${NODE_BIN}" ]; then
+            export PATH="${NODE_BIN}:${PATH}"
+          fi
+
+          for binary in php composer node npm git; do
+            if ! command -v "${binary}" >/dev/null 2>&1; then
+              echo "ERROR: '${binary}' tidak tersedia di PATH server."
+              exit 1
+            fi
+          done
+
+          # User proses PHP (FrankenPHP) yang harus bisa menulis ke storage/ dan public/uploads.
+          PHP_WORKER_USER="$(ps -eo user,comm | awk '/frankenphp/ && !/awk/ {print $1; exit}')"
+          PHP_WORKER_USER="${PHP_WORKER_USER:-caddy}"
+
+          ensure_storage_writable() {
+            mkdir -p "${APP_PATH}/storage/app/public/uploads" "${APP_PATH}/storage/app/private" \
+                     "${APP_PATH}/storage/framework/cache/data" "${APP_PATH}/storage/framework/views" \
+                     "${APP_PATH}/storage/framework/sessions" "${APP_PATH}/storage/framework/cache/locks" \
+                     "${APP_PATH}/storage/logs" "${APP_PATH}/bootstrap/cache" "${APP_PATH}/public/uploads"
+            # chgrp tanpa sudo: user deploy (baban) adalah anggota group caddy.
+            chgrp -R "${PHP_WORKER_USER}" "${APP_PATH}/storage" "${APP_PATH}/bootstrap/cache" "${APP_PATH}/public/uploads" 2>/dev/null || true
+            chmod -R g+rwX "${APP_PATH}/storage" "${APP_PATH}/bootstrap/cache" "${APP_PATH}/public/uploads" 2>/dev/null || true
+            find "${APP_PATH}/storage" "${APP_PATH}/bootstrap/cache" "${APP_PATH}/public/uploads" -type d -exec chmod g+s {} + 2>/dev/null || true
+          }
+
+          # --- Deploy pertama: siapkan direktori kosong lalu clone repository. ---
+          if [ ! -d "${APP_PATH}" ]; then
+            mkdir -p "${APP_PATH}"
+          fi
+
+          if [ ! -d "${APP_PATH}/.git" ]; then
+            # Folder sisa instalasi/placeholder dari panel hosting dibersihkan agar clone bisa jalan.
+            rm -rf "${APP_PATH:?}"/* "${APP_PATH:?}"/.[!.]* "${APP_PATH:?}"/..?* 2>/dev/null || true
+            git clone --branch main --single-branch "${REPO_URL}" "${APP_PATH}"
+          fi
+
+          cd "${APP_PATH}"
+          git remote set-url origin "${REPO_URL}"
+          git fetch origin main --depth=1
+          git reset --hard origin/main
+
+          ensure_storage_writable
+
+          if sudo -n -u "${PHP_WORKER_USER}" test -w "${APP_PATH}/public/uploads" 2>/dev/null; then
+            echo "OK: worker PHP (${PHP_WORKER_USER}) bisa menulis ke public/uploads"
+          else
+            echo "PERINGATAN: worker PHP (${PHP_WORKER_USER}) belum bisa menulis ke public/uploads."
+            echo "Jalankan manual: sudo chgrp -R ${PHP_WORKER_USER} ${APP_PATH}/storage ${APP_PATH}/bootstrap/cache ${APP_PATH}/public/uploads"
+          fi
+
+          # vendor/ tidak ikut git, jadi composer harus jalan sebelum artisan.
+          composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress
+
+          # Buat .env dari template pada deploy pertama.
+          if [ ! -f .env ]; then
+            cp .env.example .env
+          fi
+
+          # Tulis/merge konfigurasi produksi dari GitHub Secrets.
+          php -r '
+          $path = ".env";
+          $values = [
+              "APP_NAME" => "Lumière Clinic",
+              "APP_ENV" => getenv("APP_ENV") ?: "production",
+              "APP_DEBUG" => "false",
+              "APP_URL" => "https://health-clinic.indoez.com",
+              "DB_CONNECTION" => "mariadb",
+              "DB_HOST" => getenv("DB_HOST") ?: "127.0.0.1",
+              "DB_PORT" => "3306",
+              "DB_DATABASE" => getenv("DB_DATABASE") ?: "health_clinic",
+              "DB_USERNAME" => getenv("DB_USERNAME") ?: "health_clinic",
+              "DB_PASSWORD" => getenv("DB_PASSWORD") ?: "",
+              "CACHE_STORE" => "file",
+              "QUEUE_CONNECTION" => "database",
+              "SESSION_DRIVER" => "database",
+          ];
+
+          $lines = file_exists($path) ? file($path, FILE_IGNORE_NEW_LINES) : [];
+          $map = [];
+          foreach ($lines as $line) {
+              if (str_contains($line, "=") && ! str_starts_with(trim($line), "#")) {
+                  [$key, $value] = explode("=", $line, 2);
+                  $map[$key] = $value;
+              }
+          }
+
+          // Nilai secret bisa mengandung spasi/karakter khusus; selalu kutip ganda.
+          $quote = function (string $value): string {
+              return "\"" . str_replace(["\\", "\"", "$"], ["\\\\", "\\\"", "\\$"], $value) . "\"";
+          };
+
+          foreach ($values as $key => $value) {
+              $map[$key] = $quote($value);
+          }
+
+          $content = "";
+          foreach ($map as $key => $value) {
+              $content .= $key . "=" . $value . PHP_EOL;
+          }
+
+          file_put_contents($path, $content);
+          '
+
+          # Cache dari deploy sebelumnya tidak boleh dipakai oleh perintah berikutnya.
+          php artisan config:clear || true
+
+          # APP_KEY harus unik per server dan tidak berubah saat deploy ulang.
+          if ! grep -q '^APP_KEY=base64:' .env; then
+            php artisan key:generate --force
+          fi
+
+          php artisan down || true
+          # Selalu lifting maintenance mode, walau script gagal di tengah.
+          trap 'php artisan up || true' EXIT
+
+          npm ci --no-audit --no-fund
+          npm run build
+
+          php artisan migrate --force
+          php artisan storage:link || true
+          php artisan optimize:clear
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
+
+          # Berkas hasil deploy (compiled view, cache) harus tetap group-writable.
+          ensure_storage_writable
+
+          # Seed konten demo hanya sekali, saat deploy pertama.
+          if [ ! -f "${FIRST_DEPLOY_MARKER}" ]; then
+            php artisan db:seed --force
+
+            mkdir -p "$(dirname "${FIRST_DEPLOY_MARKER}")"
+            touch "${FIRST_DEPLOY_MARKER}"
+          fi
+
+          php artisan up || true
+
+          # Wajib: restart Caddy setelah deploy sukses.
+          /home/baban/restart_caddy_services.sh
+          EOF

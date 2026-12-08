@@ -29,8 +29,20 @@ php artisan key:generate
 
 # 3. Create a database and point .env at it
 mysql -u root -p -e "CREATE DATABASE health_and_beauty CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-# then set DB_HOST / DB_DATABASE / DB_USERNAME / DB_PASSWORD in .env
+```
 
+Then replace the database settings in `.env`:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=health_and_beauty
+DB_USERNAME=root
+DB_PASSWORD=your-password
+```
+
+```bash
 # 4. Create the schema and load all seed data
 php artisan migrate --seed
 
@@ -127,20 +139,39 @@ Laravel still needs something to trigger the scheduler every minute. Choose one:
 **Option A — host crontab (recommended for the Docker setup).** Run `crontab -e` on the host and add:
 
 ```cron
-* * * * * docker exec frankenphp sh -lc 'cd /var/www/html/health_and_beauty && php artisan schedule:run' >> /tmp/lumiere-scheduler.log 2>&1
+* * * * * docker exec frankenphp sh -lc 'cd /var/www/html/health-clinic.indoez.com && php artisan schedule:run' >> /tmp/health-clinic-scheduler.log 2>&1
 ```
+
+For the local container, replace the path with `/var/www/html/health_and_beauty`.
 
 **Option B — a long-running worker.** Keep `php artisan schedule:work` running in a terminal or process manager (Supervisor, systemd, etc.).
 
 Verify the registration and the next run time:
 
 ```bash
-docker exec frankenphp sh -lc 'cd /var/www/html/health_and_beauty && php artisan schedule:list'
+docker exec frankenphp sh -lc 'cd /var/www/html/health-clinic.indoez.com && php artisan schedule:list'
 ```
 
 The output should include `0 4 * * *  php artisan demo:reset --force`.
 
 > A reset is destructive: any enquiry, chat, content edit or upload made before it runs is discarded. Keep this in mind when demonstrating the admin panel and warn testers.
+
+## Deployment
+
+Production site: <https://health-clinic.indoez.com>, deployed to `/var/www/html/health-clinic.indoez.com`.
+
+`.github/workflows/deploy.yml` deploys on every push to `main`, and can be started manually from **Actions → Deploy to VPS → Run workflow**.
+
+Required repository secrets: `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY`, `REPO_TOKEN`, `APP_ENV`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`.
+
+Server prerequisites:
+
+- PHP 8.3+, Composer, Node.js/npm and git available to the SSH user (an nvm install is detected automatically).
+- A MariaDB database and user matching the `DB_*` secrets.
+- A Caddy site block for `health-clinic.indoez.com` with `root * /var/www/html/health-clinic.indoez.com/public`, followed by `php_server` and `file_server`.
+- The SSH user can write to the deploy path and run `/home/baban/restart_caddy_services.sh`.
+
+On the first run the workflow clones the repository, creates `.env` from `.env.example` with the production database and app settings, generates `APP_KEY` once, installs PHP and JS dependencies, builds assets, runs migrations and seeds the database once. A marker at `storage/app/.initial_seeded` prevents reseeding on later deploys. Every successful deployment finishes by restarting Caddy. Add the scheduler cron from the section above on production as well if the demo should reset itself.
 
 ## Tests
 
