@@ -167,7 +167,7 @@ Required repository secrets: `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY`, `REP
 Server prerequisites:
 
 - PHP 8.3+, Composer, Node.js/npm and git available to the SSH user (an nvm install is detected automatically).
-- A MariaDB database and user matching the `DB_*` secrets.
+- A MariaDB database and user matching the `DB_*` secrets, with privileges granted to that database (`GRANT ALL PRIVILEGES ON health_and_beauty.* TO 'bana'@'%';`). Without the grant the deploy fails with `1044 Access denied ... to database`.
 - A Caddy site block for `health-clinic.indoez.com` with `root * /var/www/html/health-clinic.indoez.com/public`, followed by `php_server` and `file_server`.
 - The SSH user can write to the deploy path and run `/home/baban/restart_caddy_services.sh`.
 
