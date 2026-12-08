@@ -40,7 +40,7 @@ export default function AdminLogin() {
                             <p className="display mt-5 text-[42px] leading-[1.12]">
                                 The art of beauty,
                                 <br />
-                                <em className="italic text-gold-light">
+                                <em className="text-gold-light italic">
                                     quietly managed.
                                 </em>
                             </p>
@@ -86,7 +86,10 @@ export default function AdminLogin() {
                                     type="email"
                                     value={form.data.email}
                                     onChange={(event) =>
-                                        form.setData('email', event.target.value)
+                                        form.setData(
+                                            'email',
+                                            event.target.value,
+                                        )
                                     }
                                     autoComplete="email"
                                     required

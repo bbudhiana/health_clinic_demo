@@ -42,7 +42,7 @@ export function SectionHeading({
                 {emphasis ? (
                     <>
                         {' '}
-                        <em className="font-light italic text-gold">
+                        <em className="font-light text-gold italic">
                             {emphasis}
                         </em>
                     </>

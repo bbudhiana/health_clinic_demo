@@ -63,15 +63,17 @@ export function AreaChart({ data }: AreaChartProps) {
                 aria-label="Website enquiries over the last 14 days"
             >
                 <defs>
-                    <linearGradient
-                        id={gradientId}
-                        x1="0"
-                        y1="0"
-                        x2="0"
-                        y2="1"
-                    >
-                        <stop offset="0%" stopColor="#3b6de0" stopOpacity="0.22" />
-                        <stop offset="100%" stopColor="#3b6de0" stopOpacity="0" />
+                    <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                        <stop
+                            offset="0%"
+                            stopColor="#3b6de0"
+                            stopOpacity="0.22"
+                        />
+                        <stop
+                            offset="100%"
+                            stopColor="#3b6de0"
+                            stopOpacity="0"
+                        />
                     </linearGradient>
                 </defs>
 

@@ -45,7 +45,10 @@ export function Footer({ content }: { content: Content }) {
                         </p>
                         <ul className="mt-6 space-y-3.5 text-sm font-light text-ivory/60">
                             <li>
-                                <Link href="/about" className="hover:text-ivory">
+                                <Link
+                                    href="/about"
+                                    className="hover:text-ivory"
+                                >
                                     The clinic
                                 </Link>
                             </li>

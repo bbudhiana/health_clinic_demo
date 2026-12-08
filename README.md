@@ -6,14 +6,14 @@ The public site is an editorial, image-led experience (ivory, ink and gold, Corm
 
 ## Stack
 
-| Layer | Technology |
-| --- | --- |
-| Backend | Laravel 13 (PHP 8.3+) |
+| Layer    | Technology                         |
+| -------- | ---------------------------------- |
+| Backend  | Laravel 13 (PHP 8.3+)              |
 | Frontend | Inertia v3 + React 19 + TypeScript |
-| Styling | Tailwind CSS v4 |
-| Database | MariaDB 10.6+ / 11 |
-| Build | Vite (`vp build`) |
-| Tests | Pest |
+| Styling  | Tailwind CSS v4                    |
+| Database | MariaDB 10.6+ / 11                 |
+| Build    | Vite (`vp build`)                  |
+| Tests    | Pest                               |
 
 ## Getting started
 
@@ -63,18 +63,18 @@ This project is also mounted at `/var/www/html/health_and_beauty` and served by 
 - The container cannot reach MariaDB through `127.0.0.1` (that points at the container itself). Use `DB_HOST=host.docker.internal` in `.env`; this is already configured.
 - Run database or Artisan commands from inside the container:
 
-  ```bash
-  docker exec frankenphp sh -lc 'cd /var/www/html/health_and_beauty && php artisan migrate --seed'
-  ```
+    ```bash
+    docker exec frankenphp sh -lc 'cd /var/www/html/health_and_beauty && php artisan migrate --seed'
+    ```
 
 - After changing React/CSS, rebuild assets on the host with `npm run build`. No `npm run dev` process is required.
 
 ## URLs and access
 
-| Area | URL | Credentials |
-| --- | --- | --- |
-| Public website | <http://localhost:7002> | — |
-| Admin studio | <http://localhost:7002/admin/login> | `admin@lumiere.test` / `Lumiere2026!` |
+| Area           | URL                                 | Credentials                           |
+| -------------- | ----------------------------------- | ------------------------------------- |
+| Public website | <http://localhost:7002>             | —                                     |
+| Admin studio   | <http://localhost:7002/admin/login> | `admin@lumiere.test` / `Lumiere2026!` |
 
 Change the password after the first login (or edit `database/seeders/AdminUserSeeder.php` before deploying).
 
@@ -114,12 +114,12 @@ docker exec frankenphp sh -lc 'cd /var/www/html/health_and_beauty && php artisan
 
 The seeders are the source of truth for that initial state:
 
-| Seeder | Content |
-| --- | --- |
-| `AdminUserSeeder` | Admin account |
-| `ContentSeeder` | Every editable field, using the defaults in `config/content.php` |
-| `CatalogSeeder` | Treatments, physicians, testimonials and FAQs |
-| `DemoSeeder` | Sample enquiries and chatbot conversations |
+| Seeder            | Content                                                          |
+| ----------------- | ---------------------------------------------------------------- |
+| `AdminUserSeeder` | Admin account                                                    |
+| `ContentSeeder`   | Every editable field, using the defaults in `config/content.php` |
+| `CatalogSeeder`   | Treatments, physicians, testimonials and FAQs                    |
+| `DemoSeeder`      | Sample enquiries and chatbot conversations                       |
 
 ### Scheduling the automatic reset
 

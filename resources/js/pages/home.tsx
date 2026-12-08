@@ -70,7 +70,7 @@ export default function Home({
                         <h1 className="display mt-8 text-[clamp(3.3rem,7.2vw,6.8rem)] text-ivory">
                             {value(content, 'hero_title')}
                             <br />
-                            <em className="italic text-gold-light">
+                            <em className="text-gold-light italic">
                                 {value(content, 'hero_emphasis')}
                             </em>
                         </h1>
@@ -157,7 +157,7 @@ export default function Home({
                             <h2 className="display mt-5 text-[clamp(2.7rem,4.4vw,4rem)]">
                                 {value(content, 'intro_title')}
                                 <br />
-                                <em className="italic text-gold">
+                                <em className="text-gold italic">
                                     {value(content, 'intro_emphasis')}
                                 </em>
                             </h2>
@@ -222,7 +222,13 @@ export default function Home({
                                     className="mt-6 inline-flex items-center gap-3 border-b border-ink/25 pb-1.5 text-[10px] tracking-[0.24em] uppercase transition hover:border-gold hover:text-gold"
                                 >
                                     View all treatments
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
+                                    <svg
+                                        width="13"
+                                        height="13"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        aria-hidden
+                                    >
                                         <path
                                             d="M6 18L18 6M18 6H9M18 6v9"
                                             stroke="currentColor"
@@ -312,7 +318,10 @@ export default function Home({
             </section>
 
             <TeamSection content={content} doctors={doctors} />
-            <TestimonialsSection content={content} testimonials={testimonials} />
+            <TestimonialsSection
+                content={content}
+                testimonials={testimonials}
+            />
 
             {/* FAQ */}
             {faqs.length > 0 ? (
@@ -331,7 +340,13 @@ export default function Home({
                                         className="mt-8 inline-flex items-center gap-3 border-b border-ink/25 pb-1.5 text-[10px] tracking-[0.24em] uppercase transition hover:border-gold hover:text-gold"
                                     >
                                         Ask our concierge
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
+                                        <svg
+                                            width="13"
+                                            height="13"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            aria-hidden
+                                        >
                                             <path
                                                 d="M6 18L18 6M18 6H9M18 6v9"
                                                 stroke="currentColor"

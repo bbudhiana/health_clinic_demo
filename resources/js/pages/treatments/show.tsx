@@ -69,7 +69,8 @@ export default function TreatmentPage({
                                             From
                                         </p>
                                         <p className="mt-2 font-serif text-2xl">
-                                            {treatment.price || 'On consultation'}
+                                            {treatment.price ||
+                                                'On consultation'}
                                         </p>
                                     </div>
                                     <div className="border-l border-line pl-8">

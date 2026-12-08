@@ -16,9 +16,9 @@ class ResourceController extends Controller
     public function index(string $resource): Response
     {
         $config = $this->config($resource);
-        $model = new $config['model'];
+        $modelClass = $config['model'];
 
-        $items = $model->newQuery()
+        $items = $modelClass::query()
             ->when($config['order'] ?? null, fn ($query, string $order) => $query->orderBy($order))
             ->latest('id')
             ->get();

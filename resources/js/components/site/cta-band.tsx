@@ -24,7 +24,7 @@ export function CtaBand({ content }: { content: Content }) {
                         <h2 className="display mt-6 text-[clamp(2.8rem,5.2vw,4.8rem)]">
                             {value(content, 'cta_title')}
                             <br />
-                            <em className="italic text-gold-light">
+                            <em className="text-gold-light italic">
                                 {value(content, 'cta_emphasis')}
                             </em>
                         </h2>

@@ -1,4 +1,4 @@
-import { Link, router, useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { useMemo, useState, type FormEvent } from 'react';
 
 import { AdminFieldInput } from '@/components/admin/field';
@@ -16,6 +16,18 @@ import { AdminLayout } from '@/layouts/admin-layout';
 import type { AdminField, AdminResourceConfig } from '@/types/site';
 
 type Row = Record<string, unknown>;
+
+function text(value: unknown, fallback = ''): string {
+    if (typeof value === 'string') {
+        return value;
+    }
+
+    if (typeof value === 'number' || typeof value === 'boolean') {
+        return String(value);
+    }
+
+    return fallback;
+}
 
 interface ResourcePageProps {
     resource: string;
@@ -61,9 +73,7 @@ export default function ResourcePage({
         return items.filter((item) =>
             [item.title, item.name, item.question, item.email]
                 .filter(Boolean)
-                .some((field) =>
-                    String(field).toLowerCase().includes(term),
-                ),
+                .some((field) => String(field).toLowerCase().includes(term)),
         );
     }, [items, search]);
 
@@ -86,7 +96,9 @@ export default function ResourcePage({
             actions={
                 <>
                     <a
-                        href={resource === 'treatments' ? '/treatments' : '/about'}
+                        href={
+                            resource === 'treatments' ? '/treatments' : '/about'
+                        }
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[11.5px] font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-800"
@@ -119,7 +131,7 @@ export default function ResourcePage({
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         placeholder="Search…"
-                        className="h-8 w-full rounded-lg border border-slate-200 px-3 text-[11.5px] text-slate-600 outline-none transition focus:border-azure-400 focus:ring-4 focus:ring-azure-500/10 sm:w-56"
+                        className="focus:border-azure-400 h-8 w-full rounded-lg border border-slate-200 px-3 text-[11.5px] text-slate-600 transition outline-none focus:ring-4 focus:ring-azure-500/10 sm:w-56"
                     />
                 </div>
 
@@ -175,17 +187,16 @@ export default function ResourcePage({
                                               column === 'title' ||
                                               column === 'question' ? (
                                                 <span className="font-medium text-slate-700">
-                                                    {String(
-                                                        item[column] ?? '—',
-                                                    )}
+                                                    {text(item[column], '—')}
                                                 </span>
                                             ) : (
                                                 <span className="text-slate-500">
                                                     {item[column] === null ||
-                                                    item[column] === undefined ||
+                                                    item[column] ===
+                                                        undefined ||
                                                     item[column] === ''
                                                         ? '—'
-                                                        : String(item[column])}
+                                                        : text(item[column])}
                                                 </span>
                                             )}
                                         </td>
@@ -268,7 +279,8 @@ function ResourceDrawer({
         const current = item?.[field.name];
 
         if (field.type === 'toggle') {
-            initial[field.name] = current === undefined ? true : Boolean(current);
+            initial[field.name] =
+                current === undefined ? true : Boolean(current);
         } else if (field.type === 'number') {
             initial[field.name] =
                 current === undefined || current === null
@@ -277,12 +289,14 @@ function ResourceDrawer({
                         : 0
                     : Number(current);
         } else if (field.type === 'image') {
-            initial[field.name] = current ? String(current) : '';
+            initial[field.name] = current ? text(current) : '';
             initial[`${field.name}_file`] = null;
         } else if (field.type === 'select') {
-            initial[field.name] = current ? String(current) : (field.options?.[0] ?? '');
+            initial[field.name] = current
+                ? text(current)
+                : (field.options?.[0] ?? '');
         } else {
-            initial[field.name] = current ? String(current) : '';
+            initial[field.name] = current ? text(current) : '';
         }
     });
 
@@ -309,7 +323,10 @@ function ResourceDrawer({
         });
     }
 
-    function update(name: string, value: string | boolean | File | number | null) {
+    function update(
+        name: string,
+        value: string | boolean | File | number | null,
+    ) {
         form.setData(name as keyof typeof form.data, value as never);
     }
 
@@ -330,11 +347,9 @@ function ResourceDrawer({
                         </p>
                         <h2 className="mt-1 text-[16px] font-semibold text-slate-800">
                             {item
-                                ? String(
-                                      item.title ??
-                                          item.name ??
-                                          item.question ??
-                                          config.singular,
+                                ? text(
+                                      item.title ?? item.name ?? item.question,
+                                      config.singular,
                                   )
                                 : `New ${config.singular}`}
                         </h2>
@@ -386,9 +401,9 @@ function ResourceDrawer({
                                             | null) ?? ''
                                     }
                                     fileValue={
-                                        (form.data[`${field.name}_file`] as
-                                            | File
-                                            | null) ?? null
+                                        (form.data[
+                                            `${field.name}_file`
+                                        ] as File | null) ?? null
                                     }
                                     error={
                                         form.errors[

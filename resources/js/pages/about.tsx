@@ -108,7 +108,9 @@ export default function About({ content, doctors, testimonials }: AboutProps) {
                 />
                 <div className="shell relative max-w-4xl text-center">
                     <Reveal>
-                        <p className="eyebrow text-gold-light">A note from our founder</p>
+                        <p className="eyebrow text-gold-light">
+                            A note from our founder
+                        </p>
                         <blockquote className="display mt-7 text-[clamp(2rem,4vw,3.4rem)] leading-[1.18] text-ivory">
                             “{value(content, 'about_quote')}”
                         </blockquote>
@@ -119,7 +121,10 @@ export default function About({ content, doctors, testimonials }: AboutProps) {
                 </div>
             </section>
 
-            <TestimonialsSection content={content} testimonials={testimonials} />
+            <TestimonialsSection
+                content={content}
+                testimonials={testimonials}
+            />
             <CtaBand content={content} />
         </SiteLayout>
     );

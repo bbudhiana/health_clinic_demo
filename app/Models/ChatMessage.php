@@ -2,16 +2,17 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 #[Fillable(['session_id', 'role', 'message'])]
 class ChatMessage extends Model
 {
     /**
-     * @return Collection<int, array{session_id: string, messages: Collection<int, ChatMessage>, preview: string, last_at: Carbon}>
+     * @return Collection<int, array{session_id: string, messages: EloquentCollection<int, ChatMessage>, preview: string, last_at: CarbonImmutable|null}>
      */
     public static function recentSessions(int $limit = 20): Collection
     {

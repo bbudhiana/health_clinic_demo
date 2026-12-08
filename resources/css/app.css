@@ -53,15 +53,15 @@
     }
 
     .eyebrow {
-        @apply text-[10.5px] uppercase tracking-[0.32em] text-gold;
+        @apply text-[10.5px] tracking-[0.32em] text-gold uppercase;
     }
 
     .display {
-        @apply font-serif font-light leading-[0.98] tracking-[-0.01em];
+        @apply font-serif leading-[0.98] font-light tracking-[-0.01em];
     }
 
     .btn {
-        @apply inline-flex items-center justify-center gap-3 px-7 py-4 text-[11px] font-medium uppercase tracking-[0.22em] transition-all duration-500;
+        @apply inline-flex items-center justify-center gap-3 px-7 py-4 text-[11px] font-medium tracking-[0.22em] uppercase transition-all duration-500;
     }
 
     .btn-dark {
@@ -81,11 +81,11 @@
     }
 
     .field-label {
-        @apply mb-2 block text-[10px] uppercase tracking-[0.24em] text-stone;
+        @apply mb-2 block text-[10px] tracking-[0.24em] text-stone uppercase;
     }
 
     .field {
-        @apply w-full border-b border-line bg-transparent px-0 py-3 text-[15px] text-ink outline-none transition-colors duration-300 placeholder:text-stone/50 focus:border-gold;
+        @apply w-full border-b border-line bg-transparent px-0 py-3 text-[15px] text-ink transition-colors duration-300 outline-none placeholder:text-stone/50 focus:border-gold;
     }
 
     .hairline {
@@ -97,11 +97,11 @@
     }
 
     .admin-label {
-        @apply mb-1.5 block text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500;
+        @apply mb-1.5 block text-[11px] font-medium tracking-[0.08em] text-slate-500 uppercase;
     }
 
     .admin-input {
-        @apply w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-azure-500 focus:ring-4 focus:ring-azure-500/10;
+        @apply w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 transition outline-none focus:border-azure-500 focus:ring-4 focus:ring-azure-500/10;
     }
 }
 

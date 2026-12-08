@@ -55,7 +55,10 @@ export default function ContentPage({
         });
     }
 
-    function update(name: string, value: string | boolean | File | number | null) {
+    function update(
+        name: string,
+        value: string | boolean | File | number | null,
+    ) {
         form.setData(name as keyof typeof form.data, value as never);
     }
 
@@ -86,7 +89,11 @@ export default function ContentPage({
                 </>
             }
         >
-            <form id="content-form" onSubmit={submit} className="space-y-5 pb-10">
+            <form
+                id="content-form"
+                onSubmit={submit}
+                className="space-y-5 pb-10"
+            >
                 {Object.entries(sections).map(([section, sectionFields]) => (
                     <section key={section} className="admin-card">
                         <div className="border-b border-slate-100 px-5 py-4">
@@ -121,9 +128,9 @@ export default function ContentPage({
                                                     | null) ?? ''
                                             }
                                             fileValue={
-                                                (form.data[`${name}_file`] as
-                                                    | File
-                                                    | null) ?? null
+                                                (form.data[
+                                                    `${name}_file`
+                                                ] as File | null) ?? null
                                             }
                                             error={
                                                 form.errors[

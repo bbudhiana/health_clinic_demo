@@ -359,7 +359,9 @@ export function AdminLayout({
                                         </div>
                                         <button
                                             type="button"
-                                            onClick={() => router.post('/admin/logout')}
+                                            onClick={() =>
+                                                router.post('/admin/logout')
+                                            }
                                             className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-[12px] text-slate-600 transition hover:bg-slate-50"
                                         >
                                             <IconLogout size={15} />
@@ -405,7 +407,12 @@ export function AdminLayout({
             {toast ? (
                 <div className="fixed top-20 right-4 z-[60] flex items-center gap-3 rounded-lg border border-emerald-200 bg-white px-4 py-3 text-[12px] text-slate-700 shadow-lg md:right-8">
                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                        <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                        >
                             <path
                                 d="M5 12.5l4.5 4.5L19 7.5"
                                 stroke="currentColor"

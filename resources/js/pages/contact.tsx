@@ -112,7 +112,10 @@ export default function Contact({ content, treatments }: ContactProps) {
                                     <div className="overflow-hidden border border-line">
                                         <iframe
                                             title="Clinic location map"
-                                            src={value(content, 'contact_map_url')}
+                                            src={value(
+                                                content,
+                                                'contact_map_url',
+                                            )}
                                             loading="lazy"
                                             referrerPolicy="no-referrer-when-downgrade"
                                             className="h-64 w-full grayscale-[35%]"
@@ -126,7 +129,9 @@ export default function Contact({ content, treatments }: ContactProps) {
                     <div className="lg:col-span-6 lg:col-start-7">
                         <Reveal delay={100}>
                             <div className="border border-line bg-white/55 p-7 md:p-10">
-                                <p className="eyebrow">Request an appointment</p>
+                                <p className="eyebrow">
+                                    Request an appointment
+                                </p>
                                 <h2 className="mt-4 font-serif text-[clamp(2rem,3.2vw,2.8rem)] leading-tight">
                                     Tell us a little about you
                                 </h2>
@@ -285,7 +290,10 @@ export default function Contact({ content, treatments }: ContactProps) {
                                                 : 'Request consultation'}
                                         </button>
                                         <p className="mt-4 text-center text-[9px] tracking-[0.1em] text-stone/70">
-                                            {value(content, 'contact_form_note')}
+                                            {value(
+                                                content,
+                                                'contact_form_note',
+                                            )}
                                         </p>
                                     </div>
                                 </form>

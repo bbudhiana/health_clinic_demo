@@ -56,7 +56,7 @@ class Content
      */
     public static function groupValues(string $name): array
     {
-        $keys = array_column(self::group($name)['fields'] ?? [], 'key');
+        $keys = array_column(self::group($name)['fields'], 'key');
 
         return array_intersect_key(self::all(), array_flip($keys));
     }
@@ -79,11 +79,11 @@ class Content
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $fields
+     * @return array<int, array<string, mixed>>
      */
     public static function fieldsForGroup(string $name): array
     {
-        return self::group($name)['fields'] ?? [];
+        return self::group($name)['fields'];
     }
 
     public static function forget(): void

@@ -31,14 +31,14 @@ export function PageHero({
                                 {emphasis ? (
                                     <>
                                         <br />
-                                        <em className="italic text-gold">
+                                        <em className="text-gold italic">
                                             {emphasis}
                                         </em>
                                     </>
                                 ) : null}
                             </h1>
                             {text ? (
-                                <p className="mt-8 max-w-xl text-[15px] leading-8 font-light text-stone whitespace-pre-line">
+                                <p className="mt-8 max-w-xl text-[15px] leading-8 font-light whitespace-pre-line text-stone">
                                     {text}
                                 </p>
                             ) : null}

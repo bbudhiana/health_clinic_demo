@@ -67,7 +67,7 @@ export function Header({ content, solid = false }: HeaderProps) {
                     >
                         <span
                             className={cn(
-                                "font-serif text-[24px] tracking-[0.38em] transition-colors duration-500",
+                                'font-serif text-[24px] tracking-[0.38em] transition-colors duration-500',
                                 isSolid ? 'text-ink' : 'text-ivory',
                             )}
                         >

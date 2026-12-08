@@ -7,7 +7,10 @@ interface AdminFieldInputProps {
     value: string | number | boolean | null;
     fileValue?: File | null;
     error?: string;
-    onChange: (name: string, value: string | number | boolean | File | null) => void;
+    onChange: (
+        name: string,
+        value: string | number | boolean | File | null,
+    ) => void;
 }
 
 export function AdminFieldInput({
@@ -62,11 +65,7 @@ export function AdminFieldInput({
                     id={`field-${field.name}`}
                     type="number"
                     min={0}
-                    value={
-                        typeof value === 'number'
-                            ? value
-                            : stringValue || 0
-                    }
+                    value={typeof value === 'number' ? value : stringValue || 0}
                     onChange={(event) =>
                         onChange(field.name, event.target.value)
                     }
@@ -157,7 +156,7 @@ export function AdminFieldInput({
                             placeholder="/images/photo.jpg or https://…"
                             className="admin-input text-[12px]"
                         />
-                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-600 transition hover:border-azure-300 hover:text-azure-600">
+                        <label className="hover:border-azure-300 inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-600 transition hover:text-azure-600">
                             Upload new image
                             <input
                                 type="file"

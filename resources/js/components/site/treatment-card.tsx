@@ -44,7 +44,13 @@ export function TreatmentCard({
                         ) : null}
                     </div>
                     <span className="mb-1 flex h-9 w-9 shrink-0 items-center justify-center border border-ivory/30 transition duration-500 group-hover:border-gold group-hover:bg-gold">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
+                        <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden
+                        >
                             <path
                                 d="M6 18L18 6M18 6H9M18 6v9"
                                 stroke="currentColor"

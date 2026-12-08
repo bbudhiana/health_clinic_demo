@@ -43,7 +43,9 @@ export function ChatWidget({ content }: { content: Content }) {
         .map((line) => line.trim())
         .filter(Boolean);
 
-    const showQuickReplies = !messages.some((message) => message.role === 'user');
+    const showQuickReplies = !messages.some(
+        (message) => message.role === 'user',
+    );
 
     async function send(text: string) {
         const message = text.trim();
@@ -52,10 +54,7 @@ export function ChatWidget({ content }: { content: Content }) {
             return;
         }
 
-        setMessages((current) => [
-            ...current,
-            { role: 'user', message },
-        ]);
+        setMessages((current) => [...current, { role: 'user', message }]);
         setInput('');
         setSending(true);
 
@@ -115,18 +114,38 @@ export function ChatWidget({ content }: { content: Content }) {
             <button
                 type="button"
                 onClick={() => setOpen((current) => !current)}
-                aria-label={open ? 'Close concierge chat' : 'Open concierge chat'}
+                aria-label={
+                    open ? 'Close concierge chat' : 'Open concierge chat'
+                }
                 className={cn(
                     'fixed right-5 bottom-5 z-50 flex h-14 w-14 items-center justify-center rounded-full shadow-[0_12px_40px_-10px_rgba(23,20,15,0.6)] transition-all duration-500 md:right-8 md:bottom-8',
-                    open ? 'bg-gold text-ivory' : 'bg-ink text-ivory hover:bg-gold',
+                    open
+                        ? 'bg-gold text-ivory'
+                        : 'bg-ink text-ivory hover:bg-gold',
                 )}
             >
                 {open ? (
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden>
-                        <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="1.4" />
+                    <svg
+                        width="17"
+                        height="17"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        aria-hidden
+                    >
+                        <path
+                            d="M5 5l14 14M19 5L5 19"
+                            stroke="currentColor"
+                            strokeWidth="1.4"
+                        />
                     </svg>
                 ) : (
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+                    <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        aria-hidden
+                    >
                         <path
                             d="M12 3.5c.7 4.6 2.2 6.1 6.8 6.8-4.6.7-6.1 2.2-6.8 6.8-.7-4.6-2.2-6.1-6.8-6.8 4.6-.7 6.1-2.2 6.8-6.8Z"
                             stroke="currentColor"
@@ -218,8 +237,18 @@ export function ChatWidget({ content }: { content: Content }) {
                             aria-label="Send message"
                             className="flex h-9 w-9 shrink-0 items-center justify-center bg-ink text-ivory transition hover:bg-gold disabled:opacity-30"
                         >
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
-                                <path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.4" />
+                            <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden
+                            >
+                                <path
+                                    d="M4 12h15M13 6l6 6-6 6"
+                                    stroke="currentColor"
+                                    strokeWidth="1.4"
+                                />
                             </svg>
                         </button>
                     </form>

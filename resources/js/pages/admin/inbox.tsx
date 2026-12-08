@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 
 import {
@@ -76,7 +76,9 @@ export default function Inbox({ appointments, chats, statuses }: InboxProps) {
         });
     }
 
-    const newCount = appointments.filter((item) => item.status === 'new').length;
+    const newCount = appointments.filter(
+        (item) => item.status === 'new',
+    ).length;
 
     return (
         <AdminLayout
@@ -371,8 +373,8 @@ export default function Inbox({ appointments, chats, statuses }: InboxProps) {
                             <>
                                 <div className="border-b border-slate-100 bg-white px-5 py-3.5">
                                     <p className="text-[12px] font-medium text-slate-700">
-                                        Session{' '}
-                                        {session.session_id.slice(0, 8)}…
+                                        Session {session.session_id.slice(0, 8)}
+                                        …
                                     </p>
                                     <p className="mt-0.5 text-[9.5px] text-slate-400">
                                         Started{' '}
